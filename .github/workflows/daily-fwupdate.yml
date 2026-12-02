@@ -73,30 +73,52 @@ jobs:
         run: |
           cp .github/configs/yyets-le1.config .config
           make defconfig
-          grep -qx 'CONFIG_TARGET_ipq40xx_generic_DEVICE_yyets_le1=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-i18n-base-zh-cn=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-app-fwupdate=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-i18n-fwupdate-zh-cn=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-app-homeproxy=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-app-wol=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y' .config
-          grep -qx 'CONFIG_PACKAGE_etherwake=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-theme-carbon=y' .config
-          grep -qx 'CONFIG_PACKAGE_kmod-wireguard=y' .config
-          grep -qx 'CONFIG_PACKAGE_wireguard-tools=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-proto-wireguard=y' .config
-          for package in curl ip-full openssh-sftp-server ethtool iperf3 socat tcpdump telnet-bsd jq lsof; do
-            grep -qx "CONFIG_PACKAGE_${package}=y" .config
-          done
-          for package in drill ip-bridge mtr-nojson nftables-json openssl-util; do
-            grep -qx "CONFIG_PACKAGE_${package}=y" .config
-          done
-          grep -qx 'CONFIG_PACKAGE_rtp2httpd=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y' .config
 
+          REQUIRED_CONFIGS=(
+            "CONFIG_TARGET_ipq40xx_generic_DEVICE_yyets_le1=y"
+            "CONFIG_PACKAGE_luci=y"
+            "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y"
+            "CONFIG_PACKAGE_luci-app-fwupdate=y"
+            "CONFIG_PACKAGE_luci-i18n-fwupdate-zh-cn=y"
+            "CONFIG_PACKAGE_luci-app-homeproxy=y"
+            "CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y"
+            "CONFIG_PACKAGE_luci-app-wol=y"
+            "CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y"
+            "CONFIG_PACKAGE_etherwake=y"
+            "CONFIG_PACKAGE_luci-theme-carbon=y"
+            "CONFIG_PACKAGE_kmod-wireguard=y"
+            "CONFIG_PACKAGE_wireguard-tools=y"
+            "CONFIG_PACKAGE_luci-proto-wireguard=y"
+            "CONFIG_PACKAGE_curl=y"
+            "CONFIG_PACKAGE_ip-full=y"
+            "CONFIG_PACKAGE_openssh-sftp-server=y"
+            "CONFIG_PACKAGE_ethtool=y"
+            "CONFIG_PACKAGE_iperf3=y"
+            "CONFIG_PACKAGE_socat=y"
+            "CONFIG_PACKAGE_tcpdump=y"
+            "CONFIG_PACKAGE_telnet-bsd=y"
+            "CONFIG_PACKAGE_jq=y"
+            "CONFIG_PACKAGE_lsof=y"
+            "CONFIG_PACKAGE_drill=y"
+            "CONFIG_PACKAGE_ip-bridge=y"
+            "CONFIG_PACKAGE_mtr-nojson=y"
+            "CONFIG_PACKAGE_nftables-json=y"
+            "CONFIG_PACKAGE_openssl-util=y"
+            "CONFIG_PACKAGE_rtp2httpd=y"
+            "CONFIG_PACKAGE_luci-app-rtp2httpd=y"
+            "CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y"
+          )
+
+          failed=0
+          for cfg in "${REQUIRED_CONFIGS[@]}"; do
+            if ! grep -qx "$cfg" .config; then
+              key="${cfg%%=*}"
+              actual=$(grep -E "^#? ?${key}[= ]" .config || echo "NOT_FOUND_IN_CONFIG")
+              echo "::error::Missing expected config: $cfg (actual: $actual)"
+              failed=1
+            fi
+          done
+          exit $failed
       - name: Configure Carbon and fwupdate defaults
         run: |
           mkdir -p files/etc/uci-defaults
