@@ -69,13 +69,25 @@ jobs:
           grep -qx 'CONFIG_PACKAGE_luci=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-i18n-base-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-fwupdate=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-i18n-fwupdate-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-homeproxy=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-wol=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_etherwake=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-theme-carbon=y' .config
-          ! grep -qx 'CONFIG_PACKAGE_rtp2httpd=y' .config
-          ! grep -qx 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' .config
+          grep -qx 'CONFIG_PACKAGE_kmod-wireguard=y' .config
+          grep -qx 'CONFIG_PACKAGE_wireguard-tools=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-proto-wireguard=y' .config
+          for package in curl ip-full openssh-sftp-server ethtool iperf3 socat tcpdump telnet-bsd jq lsof; do
+            grep -qx "CONFIG_PACKAGE_${package}=y" .config
+          done
+          for package in drill ip-bridge mtr-nojson nftables-json openssl-util; do
+            grep -qx "CONFIG_PACKAGE_${package}=y" .config
+          done
+          grep -qx 'CONFIG_PACKAGE_rtp2httpd=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y' .config
 
       - name: Configure Carbon and fwupdate defaults
         run: |
@@ -111,12 +123,15 @@ jobs:
             \( -name '*yyets_le1*sysupgrade.bin' -o -name '*yyets_le1*factory.bin' \) \
             -exec cp -v {} artifacts/ \;
           find bin/packages -type f \( -name 'luci-app-fwupdate*.apk' \
-            -o -name 'luci-app-homeproxy*.apk' -o -name 'luci-theme-carbon*.apk' \) \
+            -o -name 'luci-app-homeproxy*.apk' -o -name 'luci-theme-carbon*.apk' \
+            -o -name 'rtp2httpd*.apk' -o -name 'luci-app-rtp2httpd*.apk' \) \
             -exec cp -v {} artifacts/ \;
           test -n "$(find artifacts -maxdepth 1 -name '*yyets_le1*sysupgrade.bin' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'luci-app-fwupdate*' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'luci-app-homeproxy*' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'luci-theme-carbon*' -print -quit)"
+          test -n "$(find artifacts -maxdepth 1 -name 'rtp2httpd*' -print -quit)"
+          test -n "$(find artifacts -maxdepth 1 -name 'luci-app-rtp2httpd*' -print -quit)"
           (cd artifacts && sha256sum ./*.bin > SHA256SUMS)
 
       - name: Upload firmware artifact
