@@ -3,7 +3,7 @@ name: Daily YYeTs LE1 firmware build
 on:
   schedule:
     # 02:30 China time (UTC+8).
-    - cron: '00 10 * * *'
+    - cron: '30 18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,14 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Exclude unrelated feed packages with Kconfig dependency loops
+        run: |
+          # The video feed's Qt5 choices and fwknopd's LuCI dependency are
+          # currently recursive. None of these packages are used by LE1.
+          rm -rf package/feeds/video
+          rm -f package/feeds/packages/fwknop
+          rm -f package/feeds/luci/luci-app-fwknopd
+
       - name: Fetch Carbon theme
         run: |
           mkdir -p package/utils/luci-theme-carbon
@@ -71,7 +79,7 @@ jobs:
           grep -qx 'CONFIG_PACKAGE_luci-app-fwupdate=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-i18n-fwupdate-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-homeproxy=y' .config
-          # grep -qx 'CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-wol=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y' .config
           grep -qx 'CONFIG_PACKAGE_etherwake=y' .config
