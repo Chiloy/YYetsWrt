@@ -3,7 +3,7 @@ name: Daily YYeTs LE1 firmware build
 on:
   schedule:
     # 02:30 China time (UTC+8).
-    - cron: '00 03 * * *'
+    - cron: '00 10 * * *'
   workflow_dispatch:
 
 permissions:
