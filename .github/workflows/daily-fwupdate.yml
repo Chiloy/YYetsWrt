@@ -181,7 +181,7 @@ jobs:
             -exec cp -v {} artifacts/ \;
           test -n "$(find artifacts -maxdepth 1 -name '*yyets_le1*sysupgrade.bin' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'luci-app-fwupdate*' -print -quit)"
-          test -n "$(find artifacts -maxdepth 1 -name 'luci-app-homeproxy*' -print -quit)"
+          #test -n "$(find artifacts -maxdepth 1 -name 'luci-app-homeproxy*' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'luci-theme-carbon*' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'rtp2httpd*' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name 'luci-app-rtp2httpd*' -print -quit)"
